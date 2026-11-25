@@ -1,0 +1,23 @@
+appId: com.clinicos.erp.desktop
+productName: ClinicOS ERP
+copyright: Copyright © 2026 ClinicOS ERP
+directories:
+  output: release
+files:
+  - electron/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: ClinicOS-ERP-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ClinicOS ERP
+publish:
+  provider: generic
+  url: https://updates.clinicos-erp.example.com/win/

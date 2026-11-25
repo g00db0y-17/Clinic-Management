@@ -1,0 +1,6 @@
+{
+  "name": "ClinicOS ERP",
+  "description": "Multi-branch Clinic Management ERP System with patient records, clinician-approved medicine templates, billing, doctor visit accounting, online random serial booking, live queue, inventory, and bilingual Bangla/English interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
