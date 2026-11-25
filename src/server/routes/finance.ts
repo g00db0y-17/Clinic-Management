@@ -1210,7 +1210,8 @@ router.patch('/users/:id', requirePermission('staff:manage'), async (req: AuthRe
 // === NOTIFICATIONS & AUDIT LOGS ===
 router.get('/notifications', async (req: AuthRequest, res) => {
   try {
-    const { branchId } = resolveScopedBranchId(req, req.query.branchId as string | undefined);
+    const { branchId, forbidden } = resolveScopedBranchId(req, req.query.branchId as string | undefined);
+    if (forbidden) return res.status(403).json({ error: 'Forbidden: Branch access denied.' });
     const rows = await db
       .select()
       .from(notifications)
@@ -1226,11 +1227,31 @@ router.get('/notifications', async (req: AuthRequest, res) => {
 
 router.post('/notifications/mark-read', async (req: AuthRequest, res) => {
   try {
+    const { branchId, forbidden } = resolveScopedBranchId(req, req.body?.branchId as string | number | undefined);
+    if (forbidden) return res.status(403).json({ error: 'Forbidden: Branch access denied.' });
+
     const id = req.body.id ? Number(req.body.id) : null;
+    if (id && (!Number.isInteger(id) || id <= 0)) {
+      return res.status(400).json({ error: 'Invalid notification ID.' });
+    }
+
     if (id) {
-      await db.update(notifications).set({ status: 'READ' }).where(eq(notifications.id, id));
+      const condition = branchId
+        ? and(eq(notifications.id, id), eq(notifications.branchId, branchId))
+        : eq(notifications.id, id);
+      await db.update(notifications).set({ status: 'READ' }).where(condition);
+    } else if (branchId) {
+      await db
+        .update(notifications)
+        .set({ status: 'READ' })
+        .where(eq(notifications.branchId, branchId));
+    } else if (req.dbUser?.roleCode === 'SUPER_ADMIN') {
+      await db
+        .update(notifications)
+        .set({ status: 'READ' })
+        .where(ne(notifications.status, 'READ'));
     } else {
-      await db.update(notifications).set({ status: 'READ' });
+      return res.status(403).json({ error: 'Forbidden: Branch scope required.' });
     }
     res.json({ success: true });
   } catch (err) {
