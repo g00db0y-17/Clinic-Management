@@ -60,6 +60,19 @@ async function startServer() {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
 
+  // Direct download route for the audited Clinic-Management-Fixed.zip deliverable
+  app.get('/downloads/Clinic-Management-Fixed.zip', (_req, res) => {
+    const candidates = [
+      path.resolve(__dirname, 'public', 'downloads', 'Clinic-Management-Fixed.zip'),
+      path.resolve(__dirname, 'Clinic-Management-Fixed.zip'),
+    ];
+    const zipFile = candidates.find((p) => fs.existsSync(p));
+    if (!zipFile) {
+      return res.status(404).json({ error: 'Archive not found.' });
+    }
+    return res.download(zipFile, 'Clinic-Management-Fixed.zip');
+  });
+
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(__dirname, 'dist', 'index.html'));
 
   if (!isProd) {
